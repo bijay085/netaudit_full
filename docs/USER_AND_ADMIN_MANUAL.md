@@ -85,3 +85,5 @@ Open **Manage rules** to search and filter the registered analyzer rules. Rule l
 <!-- Maintenance review completed. -->
 
 <!-- [rev-3725] Docs updated 05 Jul 2026 -->
+
+<!-- [rev-6226] Docs updated 14 Jul 2026 -->
