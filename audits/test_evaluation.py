@@ -87,3 +87,5 @@ class EvaluationMetricTests(SimpleTestCase):
             metrics["f1_score"],
             0.5,
         )
+
+# [rev-3551] Reviewed 07 Jul 2026
