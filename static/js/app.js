@@ -453,3 +453,5 @@ document.querySelectorAll("[data-file-field]").forEach((field) => {
   input.addEventListener("change", syncFileName);
   syncFileName();
 });
+
+// Client-side maintenance review completed.

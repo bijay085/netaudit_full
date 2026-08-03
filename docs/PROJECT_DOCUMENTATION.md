@@ -228,3 +228,4 @@ To present NetAudit as a complete audit system rather than a collection of featu
 4. Audit-detail inventory views for interfaces, IP addresses, DHCP, services, firewall, NAT, and routes.
 5. Explainable score breakdown showing raw score, risk ceiling, final score, repeat adjustment, and sample penalties.
 6. Baseline/current comparison framed as remediation progress with resolved, new, and unchanged findings.
+<!-- Maintenance review completed. -->
