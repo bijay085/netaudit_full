@@ -52,3 +52,5 @@
     <div class="danger-zone panel"><div><h2>Admin actions</h2><p>Re-run analysis or delete this audit for any user.</p></div><div class="header-actions"><form method="post" action="{% url 'admin_audit_reanalyze' audit.pk %}">{% csrf_token %}<button class="button button-secondary" type="submit">Re-analyze</button></form><form method="post" action="{% url 'admin_audit_delete' audit.pk %}" data-confirm="Delete this audit permanently?">{% csrf_token %}<button class="button button-danger" type="submit">Delete audit</button></form></div></div>
 </div></section>
 {% endblock %}
+
+<!-- [rev-3860] Template checked 23 Jul 2026 -->
