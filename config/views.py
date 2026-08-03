@@ -20,3 +20,5 @@ def health_check(request):
             "database": "ok",
         }
     )
+
+# [rev-2125] Reviewed 19 Jul 2026

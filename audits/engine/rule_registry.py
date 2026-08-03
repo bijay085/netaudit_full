@@ -741,3 +741,5 @@ def filter_rules(
 
 def group_rules(rules: Iterable[RuleDefinition]) -> dict[str, list[RuleDefinition]]:
     return _registry.group_rules(rules)
+
+# [rev-2125] Reviewed 19 Jul 2026

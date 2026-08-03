@@ -265,3 +265,4 @@ LOGGING = {
         "level": os.getenv("DJANGO_LOG_LEVEL", "INFO"),
     },
 }
+# [rev-2125] Reviewed 19 Jul 2026
