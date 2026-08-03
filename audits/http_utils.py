@@ -30,3 +30,5 @@ class HttpResponseHelper:
 wants_json = HttpResponseHelper.wants_json
 form_errors_payload = HttpResponseHelper.form_errors_payload
 json_form_errors = HttpResponseHelper.json_form_errors
+
+# [rev-3051] Reviewed 10 Jul 2026
