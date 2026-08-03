@@ -246,3 +246,5 @@ def classify_risk(
         category_scores=category_scores,
         finding_count=finding_count,
     )
+
+# Code review pass - 08/03/2026 23:05:21
