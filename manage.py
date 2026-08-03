@@ -11,3 +11,5 @@ if __name__ == "__main__":
             "Django is not installed. Run: pip install -r requirements.txt"
         ) from exc
     execute_from_command_line(sys.argv)
+
+# [rev-4639] Reviewed 12 Jul 2026
