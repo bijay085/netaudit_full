@@ -87,3 +87,5 @@ Open **Manage rules** to search and filter the registered analyzer rules. Rule l
 <!-- [rev-3725] Docs updated 05 Jul 2026 -->
 
 <!-- [rev-6226] Docs updated 14 Jul 2026 -->
+
+<!-- [rev-6884] Docs updated 23 Aug 2026 -->

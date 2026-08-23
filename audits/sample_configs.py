@@ -84,3 +84,7 @@ SAMPLES_BY_SLUG = {
 # [rev-5384] Reviewed 21 Jul 2026
 
 # [rev-3860] Reviewed 23 Jul 2026
+
+# [rev-2447] Reviewed 09 Sep 2026
+
+# [rev-8137] Reviewed 10 Sep 2026

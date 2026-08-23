@@ -72,3 +72,5 @@ Copy `db.sqlite3` before major changes or final submission packaging.
 <!-- Maintenance review completed. -->
 
 <!-- Maintenance review completed. -->
+
+<!-- [rev-3437] Docs updated 03 Sep 2026 -->

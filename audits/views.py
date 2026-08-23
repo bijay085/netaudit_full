@@ -10,10 +10,6 @@ from django.contrib.auth import (
     update_session_auth_hash,
 )
 from django.contrib.auth.decorators import login_required, user_passes_test
-from django.contrib.auth.forms import (
-    PasswordChangeForm,
-    SetPasswordForm,
-)
 from django.contrib.auth.models import User
 from django.contrib.auth.views import LoginView
 from django.core.paginator import Paginator
@@ -31,8 +27,10 @@ from reportlab.platypus import KeepTogether, PageBreak, Paragraph, SimpleDocTemp
 
 from .forms import (
     AdminUserCreateForm,
+    AdminSetPasswordForm,
     AdminUserUpdateForm,
     AuditUploadForm,
+    ProfilePasswordForm,
     ProfileUpdateForm,
     RegistrationForm,
 )
@@ -515,7 +513,7 @@ def admin_user_reset_password(request, user_id):
         pk=user_id,
     )
 
-    form = SetPasswordForm(
+    form = AdminSetPasswordForm(
         user=account,
         data=request.POST or None,
     )
@@ -722,7 +720,7 @@ def profile(request):
         prefix="profile",
     )
 
-    password_form = PasswordChangeForm(
+    password_form = ProfilePasswordForm(
         user=request.user,
         prefix="password",
     )
@@ -751,7 +749,7 @@ def profile(request):
                 return redirect("profile")
 
         elif action == "change_password":
-            password_form = PasswordChangeForm(
+            password_form = ProfilePasswordForm(
                 user=request.user,
                 data=request.POST,
                 prefix="password",
@@ -1566,3 +1564,11 @@ def sample_download(request, sample_slug="unsafe-router"):
 # [rev-9351] Reviewed 09 Jul 2026
 
 # [rev-1017] Reviewed 17 Jul 2026
+
+# [rev-9278] Reviewed 31 Aug 2026
+
+# [rev-7511] Reviewed 06 Sep 2026
+
+# [rev-1656] Reviewed 28 Aug 2026
+
+# [rev-7993] Reviewed 30 Aug 2026

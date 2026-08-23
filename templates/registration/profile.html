@@ -133,7 +133,7 @@
                         </div>
                     </div>
 
-                    <form method="post" class="stack-form">
+                    <form method="post" class="stack-form" data-live-email novalidate>
                         {% csrf_token %}
 
                         <input
@@ -156,8 +156,12 @@
 
                                 {{ field }}
 
+                                {% if field.name == "email" %}
+                                    <div class="field-error" data-email-error hidden></div>
+                                {% endif %}
+
                                 {% for error in field.errors %}
-                                    <div class="field-error">
+                                    <div class="field-error" data-field-error="{{ field.name }}">
                                         {{ error }}
                                     </div>
                                 {% endfor %}
@@ -186,7 +190,7 @@
                         </div>
                     </div>
 
-                    <form method="post" class="stack-form">
+                    <form method="post" class="stack-form" data-live-password>
                         {% csrf_token %}
 
                         <input
@@ -211,13 +215,13 @@
 
                                 {% if field.help_text %}
                                     {% if field.name == "new_password1" %}
-                                        <details class="password-requirements">
-                                            <summary>Password requirements</summary>
-
-                                            <div class="password-help">
-                                                {{ field.help_text|safe }}
-                                            </div>
-                                        </details>
+                                        <ul class="password-checklist" data-password-checklist aria-live="polite">
+                                            <li data-rule="length">At least 8 characters</li>
+                                            <li data-rule="uppercase">At least 1 uppercase letter</li>
+                                            <li data-rule="numeric">Not entirely numeric</li>
+                                            <li data-rule="similar">Not too similar to your account details</li>
+                                            <li data-rule="common">Not a commonly used password</li>
+                                        </ul>
                                     {% else %}
                                         <small class="form-help">
                                             {{ field.help_text|safe }}
@@ -226,7 +230,7 @@
                                 {% endif %}
 
                                 {% for error in field.errors %}
-                                    <div class="field-error">
+                                    <div class="field-error" data-field-error="{{ field.name }}">
                                         {{ error }}
                                     </div>
                                 {% endfor %}
@@ -248,3 +252,7 @@
     </div>
 </section>
 {% endblock %}
+
+<!-- [rev-4913] Template checked 11 Sep 2026 -->
+
+<!-- [rev-7993] Template checked 30 Aug 2026 -->

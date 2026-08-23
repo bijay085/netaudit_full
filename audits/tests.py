@@ -1001,6 +1001,88 @@ class AuditViewsTests(TestCase):
         self.assertIn("/login/", response.url)
 
 
+class RegistrationTests(TestCase):
+    def test_registration_rejects_symbol_username(self):
+        response = self.client.post(
+            reverse("register"),
+            {
+                "username": "created-user",
+                "email": "created@example.com",
+                "password1": "StrongCreatedPass123!",
+                "password2": "StrongCreatedPass123!",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(
+            response,
+            "Username can contain letters and numbers only.",
+        )
+        self.assertFalse(
+            User.objects.filter(username="created-user").exists()
+        )
+
+    def test_registration_rejects_case_insensitive_duplicate_username(self):
+        User.objects.create_user(
+            username="ExistingUser",
+            email="existing@example.com",
+            password="StrongPass123!",
+        )
+
+        response = self.client.post(
+            reverse("register"),
+            {
+                "username": "existinguser",
+                "email": "new@example.com",
+                "password1": "StrongCreatedPass123!",
+                "password2": "StrongCreatedPass123!",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "This username is already taken.")
+        self.assertFalse(
+            User.objects.filter(email="new@example.com").exists()
+        )
+
+    def test_registration_rejects_incomplete_email_domain(self):
+        response = self.client.post(
+            reverse("register"),
+            {
+                "username": "createduser",
+                "email": "created@gmail",
+                "password1": "StrongCreatedPass123!",
+                "password2": "StrongCreatedPass123!",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Enter a valid email address.")
+        self.assertFalse(
+            User.objects.filter(username="createduser").exists()
+        )
+
+    def test_registration_requires_uppercase_password(self):
+        response = self.client.post(
+            reverse("register"),
+            {
+                "username": "createduser",
+                "email": "created@example.com",
+                "password1": "lowercasepass123!",
+                "password2": "lowercasepass123!",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(
+            response,
+            "Password must contain at least one uppercase letter.",
+        )
+        self.assertFalse(
+            User.objects.filter(username="createduser").exists()
+        )
+
+
 class AdminRoleTests(TestCase):
     def setUp(self):
         self.admin = User.objects.create_superuser("admin", "admin@example.com", "StrongPass123!")
@@ -1043,7 +1125,7 @@ class AdminUserManagementTests(TestCase):
         )
 
         self.normal_user = User.objects.create_user(
-            username="normal-user",
+            username="normaluser",
             email="normal@example.com",
             password="NormalPass123!",
         )
@@ -1057,7 +1139,7 @@ class AdminUserManagementTests(TestCase):
         response = self.client.post(
             reverse("admin_user_create"),
             {
-                "username": "created-user",
+                "username": "createduser",
                 "first_name": "Created",
                 "last_name": "User",
                 "email": "created@example.com",
@@ -1069,7 +1151,7 @@ class AdminUserManagementTests(TestCase):
         )
 
         account = User.objects.get(
-            username="created-user",
+            username="createduser",
         )
 
         self.assertRedirects(
@@ -1090,7 +1172,7 @@ class AdminUserManagementTests(TestCase):
                 args=[self.normal_user.pk],
             ),
             {
-                "username": "updated-user",
+                "username": "updateduser",
                 "first_name": "Updated",
                 "last_name": "Account",
                 "email": "updated@example.com",
@@ -1110,7 +1192,7 @@ class AdminUserManagementTests(TestCase):
         )
         self.assertEqual(
             self.normal_user.username,
-            "updated-user",
+            "updateduser",
         )
         self.assertTrue(self.normal_user.is_superuser)
         self.assertTrue(self.normal_user.is_staff)
@@ -1140,6 +1222,29 @@ class AdminUserManagementTests(TestCase):
             self.normal_user.check_password(
                 "UpdatedPassword123!"
             )
+        )
+
+    def test_administrator_reset_password_requires_uppercase(self):
+        response = self.client.post(
+            reverse(
+                "admin_user_reset_password",
+                args=[self.normal_user.pk],
+            ),
+            {
+                "new_password1": "updatedpassword123!",
+                "new_password2": "updatedpassword123!",
+            },
+        )
+
+        self.normal_user.refresh_from_db()
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(
+            response,
+            "Password must contain at least one uppercase letter.",
+        )
+        self.assertFalse(
+            self.normal_user.check_password("updatedpassword123!")
         )
 
     def test_administrator_can_deactivate_user(self):
@@ -1202,7 +1307,7 @@ class AdminUserManagementTests(TestCase):
         self.client.logout()
 
         self.client.login(
-            username="normal-user",
+            username="normaluser",
             password="NormalPass123!",
         )
 
@@ -1860,6 +1965,29 @@ class ProfileTests(TestCase):
             200,
         )
 
+    def test_user_password_change_requires_uppercase(self):
+        response = self.client.post(
+            reverse("profile"),
+            {
+                "action": "change_password",
+                "password-old_password": "OriginalPass123!",
+                "password-new_password1": "updatedpass123!",
+                "password-new_password2": "updatedpass123!",
+            },
+        )
+
+        self.user.refresh_from_db()
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(
+            response,
+            "Password must contain at least one uppercase letter.",
+        )
+        self.assertFalse(
+            self.user.check_password("updatedpass123!")
+        )
+
+
 class AuditSystemModulePagesTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(
@@ -1985,3 +2113,7 @@ class AuditSystemModulePagesTests(TestCase):
 
 
 # [rev-5384] Reviewed 21 Jul 2026
+
+# [rev-4868] Reviewed 24 Aug 2026
+
+# [rev-8227] Reviewed 26 Aug 2026
