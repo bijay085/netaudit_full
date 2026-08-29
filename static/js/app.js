@@ -207,10 +207,12 @@ function isSimilarToPersonal(password, parts) {
 document.querySelectorAll("form[data-live-password]").forEach((form) => {
   const password1 =
     form.querySelector("#id_password1") ||
-    form.querySelector("#id_new_password1");
+    form.querySelector("#id_new_password1") ||
+    form.querySelector('input[name$="new_password1"]');
   const password2 =
     form.querySelector("#id_password2") ||
-    form.querySelector("#id_new_password2");
+    form.querySelector("#id_new_password2") ||
+    form.querySelector('input[name$="new_password2"]');
   const username = form.querySelector("#id_username");
   const email = form.querySelector("#id_email");
   const checklist = form.querySelector("[data-password-checklist]");
@@ -236,6 +238,7 @@ document.querySelectorAll("form[data-live-password]").forEach((form) => {
     ];
 
     setRule("length", pwd.length >= 8, active);
+    setRule("uppercase", /[A-Z]/.test(pwd), active);
     setRule("numeric", !/^\d+$/.test(pwd), active);
     setRule("similar", !isSimilarToPersonal(pwd, personal), active);
     setRule("common", !COMMON_PASSWORDS.has(pwd.toLowerCase()), active);
@@ -318,8 +321,46 @@ document.querySelectorAll("form[data-live-login]").forEach((form) => {
   });
 });
 
+function clearFieldErrors(form, field) {
+  form
+    .querySelectorAll(`[data-ajax-error][data-field="${field}"], [data-field-error="${field}"]`)
+    .forEach((el) => el.remove());
+}
+
+document.querySelectorAll("form[data-live-email]").forEach((form) => {
+  const email = form.querySelector('input[type="email"]');
+  const emailError = form.querySelector("[data-email-error]");
+  if (!email || !emailError) return;
+  const completeEmailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  const showEmailError = () => {
+    const value = email.value.trim();
+    clearFieldErrors(form, email.name);
+    const invalid = value && !completeEmailPattern.test(value);
+    emailError.hidden = !invalid;
+    emailError.textContent = invalid ? "Enter a valid email address." : "";
+    email.classList.toggle("is-invalid", Boolean(invalid));
+    return !invalid;
+  };
+
+  email.addEventListener("input", showEmailError);
+  email.addEventListener("blur", showEmailError);
+
+  form.addEventListener("submit", (event) => {
+    if (!showEmailError()) {
+      event.preventDefault();
+      email.focus();
+      form.dataset.clientInvalid = "1";
+      return;
+    }
+    form.dataset.clientInvalid = "0";
+  });
+
+  showEmailError();
+});
+
 function clearAjaxErrors(form) {
-  form.querySelectorAll("[data-ajax-error], .field-error").forEach((el) => el.remove());
+  form.querySelectorAll("[data-ajax-error], .field-error:not([data-email-error])").forEach((el) => el.remove());
 }
 
 function showAjaxErrors(form, errors) {
@@ -328,6 +369,7 @@ function showAjaxErrors(form, errors) {
     const box = document.createElement("div");
     box.className = "field-error";
     box.dataset.ajaxError = "1";
+    box.dataset.field = field;
     (messages || []).forEach((msg) => {
       const line = document.createElement("div");
       line.textContent = msg;
@@ -459,3 +501,5 @@ document.querySelectorAll("[data-file-field]").forEach((field) => {
 // Client-side maintenance review completed.
 
 // [rev-3051] Logic reviewed 10 Jul 2026
+
+// [rev-5929] Logic reviewed 29 Aug 2026
