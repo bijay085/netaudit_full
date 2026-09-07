@@ -51,3 +51,5 @@ administrator_required = RoleChecker.administrator_required
 # [rev-2447] Reviewed 09 Sep 2026
 
 # [rev-8137] Reviewed 10 Sep 2026
+
+# [rev-6335] Reviewed 07 Sep 2026
